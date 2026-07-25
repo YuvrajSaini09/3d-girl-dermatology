@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Vance / Advanced Clinical Dermatology</title>
+    <!-- Plus Jakarta Sans Font (ExtraLight 200, Light 300, Regular 400) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@3.5.4/dist/locomotive-scroll.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Floating Header -->
+    <header class="floating-header">
+        <div class="header-brand">
+            <span class="brand-title">Dr. Vance</span>
+            <span class="brand-sub">Clinical Dermatology</span>
+        </div>
+        <nav class="header-nav">
+            <a href="#hero" class="nav-link">Philosophy</a>
+            <a href="#solution" class="nav-link">Services</a>
+            <a href="#solution" class="nav-link">Lab</a>
+        </nav>
+        <div class="header-action">
+            <a href="#solution" class="btn-consult">Book</a>
+        </div>
+    </header>
+
+    <div id="main">
+        <!-- Hero Section -->
+        <div id="hero">
+            <canvas id="hero-canvas"></canvas>
+            
+            <div class="section-overlay">
+                <!-- Top Left Corner -->
+                <div class="corner-card top-left">
+                    <span class="tag">01 / Aesthetic Dermatology</span>
+                    <h1>Precision skin architecture</h1>
+                    <p>Board-certified dermatological care focusing on cellular restoration, collagen structure, and non-invasive facial aesthetics.</p>
+                </div>
+
+                <!-- Top Right Corner -->
+                <div class="corner-card top-right">
+                    <div class="stat-item">
+                        <span class="stat-number">14+</span>
+                        <span class="stat-label">Years clinical practice</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-number">99.4%</span>
+                        <span class="stat-label">Patient satisfaction</span>
+                    </div>
+                </div>
+
+                <!-- Bottom Left Corner -->
+                <div class="corner-card bottom-left">
+                    <span class="card-subtitle">Core specialties</span>
+                    <ul class="specialty-list">
+                        <li><span>01</span> Laser skin resurfacing</li>
+                        <li><span>02</span> Cellular matrix repair</li>
+                        <li><span>03</span> Pigment & scar remodeling</li>
+                    </ul>
+                </div>
+
+                <!-- Bottom Right Corner -->
+                <div class="corner-card bottom-right">
+                    <span class="status-indicator"><span class="dot"></span> Accepting new patients</span>
+                    <p class="schedule-note">Next available private consultation slots: Today</p>
+                    <a href="#" class="corner-link">View clinical case studies &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution Section -->
+        <div id="solution">
+            <canvas id="solution-canvas"></canvas>
+            
+            <div class="section-overlay">
+                <!-- Top Left Corner -->
+                <div class="corner-card top-left">
+                    <span class="tag">02 / Dermatological Solutions</span>
+                    <h2>Advanced skin therapies</h2>
+                    <p>Customized medical protocols designed to treat complex skin conditions while optimizing long-term skin health.</p>
+                </div>
+
+                <!-- Top Right Corner -->
+                <div class="corner-card top-right">
+                    <div class="badge-item">
+                        <span class="badge-title">FDA Approved</span>
+                        <span class="badge-desc">Medical grade technologies</span>
+                    </div>
+                </div>
+
+                <!-- Bottom Left Corner -->
+                <div class="corner-card bottom-left">
+                    <span class="card-subtitle">Treatment protocols</span>
+                    <ul class="specialty-list">
+                        <li><span>01</span> Targeted botox & fillers</li>
+                        <li><span>02</span> Epidermal barrier repair</li>
+                        <li><span>03</span> Medical acne management</li>
+                    </ul>
+                </div>
+
+                <!-- Bottom Right Corner -->
+                <div class="corner-card bottom-right">
+                    <span class="location-title">Clinic locations</span>
+                    <p class="location-desc">Fifth Avenue, NY &bull; Harley St, London</p>
+                    <a href="#" class="corner-link">Schedule clinic evaluation &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@3.5.4/dist/locomotive-scroll.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js" crossorigin="anonymous"></script>
+    <script src="script.js"></script>
+</body>
+</html>
