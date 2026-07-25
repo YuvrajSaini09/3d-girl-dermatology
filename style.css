@@ -107,44 +107,41 @@ html, body, img, canvas {
     background-color: #ffffff;
 }
 
-/* Background Auto Infinite Marquee */
-.hero-bg-marquee {
+/* Background Auto Infinite Marquee (#loop) */
+#loop {
+    display: flex;
     position: absolute;
-    top: 50%;
-    left: 0;
-    transform: translateY(-50%);
-    width: 100vw;
+    top: 30%;
+    height: 25%;
+    width: 100%;
+    font-size: 100px;
+    white-space: nowrap;
     z-index: 1;
     pointer-events: none;
-    overflow: hidden;
-    white-space: nowrap;
-    display: flex;
 }
 
-.marquee-track {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    width: max-content;
-    animation: marquee-scroll 24s linear infinite;
-    will-change: transform;
-}
-
-.marquee-text {
-    font-size: 8vw;
-    font-weight: 800;
+#loop>h1 {
+    font-weight: 300;
+    font-size: 90px;
     color: #000000;
-    opacity: 0.14;
-    white-space: nowrap;
-    line-height: 1;
+    animation-name: anim;
+    animation-duration: 15s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
 }
 
-@keyframes marquee-scroll {
+#loop>h1>span {
+    -webkit-text-stroke: 1.2px #000000;
+    color: transparent;
+    font-weight: 400;
+}
+
+@keyframes anim {
     0% {
-        transform: translateX(0);
+        transform: translateX(0%);
     }
     100% {
-        transform: translateX(-50%);
+        transform: translateX(-100%);
     }
 }
 
