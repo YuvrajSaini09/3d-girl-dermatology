@@ -104,10 +104,53 @@ html, body, img, canvas {
     position: relative;
     width: 100vw;
     height: 100vh;
+    background-color: #ffffff;
+}
+
+/* Background Auto Infinite Marquee */
+.hero-bg-marquee {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100vw;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+}
+
+.marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: max-content;
+    animation: marquee-scroll 24s linear infinite;
+    will-change: transform;
+}
+
+.marquee-text {
+    font-size: 8vw;
+    font-weight: 800;
+    color: #000000;
+    opacity: 0.14;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+@keyframes marquee-scroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
 }
 
 canvas {
     position: relative;
+    z-index: 2;
     width: 100vw;
     height: 100vh;
     display: block;

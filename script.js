@@ -1,4 +1,4 @@
-const heroFrameCount = 169;
+const heroFrameCount = 164;
 const solutionFrameCount = 169;
 
 const heroImages = [];
@@ -55,8 +55,7 @@ function scaleImage(img, ctx) {
   const ratio = Math.max(hRatio, vRatio);
   const centerShift_x = (canvas.width - img.width * ratio) / 2;
   const centerShift_y = (canvas.height - img.height * ratio) / 2;
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(
     img,
     0,
@@ -195,8 +194,7 @@ function preloadHeroImages() {
 
   for (let i = 0; i < heroFrameCount; i++) {
     const img = new Image();
-    const num = String(i + 1).padStart(4, "0");
-    img.src = `./hero/frame_${num}.png`;
+    img.src = `./hero-1/${i + 1}.png`;
 
     img.onload = () => {
       loadedCount++;
