@@ -121,8 +121,8 @@ html, body, img {
 }
 
 #loop>h1 {
-    font-weight: 700;
-    font-size: 105px;
+    font-weight: 800;
+    font-size: 110px;
     color: #000000;
     padding-right: 40px;
     animation-name: anim;
@@ -132,19 +132,24 @@ html, body, img {
 }
 
 #loop>h1>b {
-    font-weight: 800;
+    font-weight: 900;
     font-style: normal;
+}
+
+.purple {
+    color: #7c3aed !important;
+    -webkit-text-fill-color: #7c3aed !important;
 }
 
 #loop>h1>span {
     -webkit-text-stroke: 1.5px #000000;
     color: transparent;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 #loop>h1>span>i {
     font-style: italic;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 @keyframes anim {

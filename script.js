@@ -223,6 +223,13 @@ function onHeroLoaded() {
     loaderEl.classList.add("loaded");
   }
 
+  if (typeof liquidGlass === "function") {
+    const headerEl = document.querySelector(".floating-header");
+    if (headerEl) {
+      liquidGlass(headerEl, { scale: -112, blur: 4, saturate: 1.5 });
+    }
+  }
+
   initScrollAndAnimations();
   renderHero();
 
