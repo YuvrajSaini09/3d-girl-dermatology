@@ -14,6 +14,39 @@ const loaderEl = document.querySelector("#loader");
 const loaderBar = document.querySelector("#loader-bar");
 const loaderText = document.querySelector("#loader-text");
 
+// Anti-Inspect & Image Protection Controls
+function initSecurityProtections() {
+  // 1. Disable Right-Click Context Menu
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  // 2. Disable Image / Element Dragging
+  document.addEventListener("dragstart", (e) => e.preventDefault());
+
+  // 3. Disable DevTools Shortcuts (F12, Ctrl+Shift+I/J/C, Ctrl+U, Cmd+Opt+I/J/C/U)
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.keyCode === 123 || // F12
+      (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) || // Ctrl+Shift+I, J, C
+      (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
+      (e.metaKey && e.altKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67 || e.keyCode === 85)) // Mac Cmd+Option+I/J/C/U
+    ) {
+      e.preventDefault();
+      return false;
+    }
+  });
+
+  // 4. DevTools Detection & Anti-Debug Trap
+  setInterval(() => {
+    const startTime = performance.now();
+    debugger;
+    const endTime = performance.now();
+    if (endTime - startTime > 100) {
+      if (heroContext && heroCanvas) heroContext.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+      if (solutionContext && solutionCanvas) solutionContext.clearRect(0, 0, solutionCanvas.width, solutionCanvas.height);
+    }
+  }, 500);
+}
+
 function scaleImage(img, ctx) {
   if (!img || !img.complete) return;
   const canvas = ctx.canvas;
@@ -56,7 +89,7 @@ function initScrollAndAnimations() {
 
   const locoScroll = new LocomotiveScroll({
     el: document.querySelector("#main"),
-    smooth: !isMobile, // Enable native smooth touch on mobile for optimal performance
+    smooth: !isMobile,
     smoothMobile: false,
   });
   locoScroll.on("scroll", ScrollTrigger.update);
@@ -149,6 +182,8 @@ function resizeCanvases() {
 }
 
 function preloadHeroImages() {
+  initSecurityProtections();
+
   heroCanvas = document.querySelector("#hero-canvas");
   heroContext = heroCanvas.getContext("2d");
   solutionCanvas = document.querySelector("#solution-canvas");
@@ -193,7 +228,7 @@ function onHeroLoaded() {
   initScrollAndAnimations();
   renderHero();
 
-  // Background preload solution section images silently (no lazy loading delay)
+  // Background preload solution section images silently
   preloadSolutionImages();
 }
 
