@@ -1,35 +1,18 @@
-function initScroll() {
-  gsap.registerPlugin(ScrollTrigger);
+const heroFrameCount = 169;
+const solutionFrameCount = 169;
 
-  const locoScroll = new LocomotiveScroll({
-    el: document.querySelector("#main"),
-    smooth: true,
-  });
-  locoScroll.on("scroll", ScrollTrigger.update);
+const heroImages = [];
+const solutionImages = [];
 
-  ScrollTrigger.scrollerProxy("#main", {
-    scrollTop(value) {
-      return arguments.length
-        ? locoScroll.scrollTo(value, 0, 0)
-        : locoScroll.scroll.instance.scroll.y;
-    },
-    getBoundingClientRect() {
-      return {
-        top: 0,
-        left: 0,
-        width: window.innerWidth,
-        height: window.innerHeight,
-      };
-    },
-    pinType: document.querySelector("#main").style.transform
-      ? "transform"
-      : "fixed",
-  });
+const heroSeq = { frame: 0 };
+const solutionSeq = { frame: 0 };
 
-  ScrollTrigger.addEventListener("refresh", () => locoScroll.update());
-  ScrollTrigger.refresh();
-}
-initScroll();
+let heroCanvas, heroContext;
+let solutionCanvas, solutionContext;
+
+const loaderEl = document.querySelector("#loader");
+const loaderBar = document.querySelector("#loader-bar");
+const loaderText = document.querySelector("#loader-text");
 
 function scaleImage(img, ctx) {
   if (!img || !img.complete) return;
@@ -54,33 +37,54 @@ function scaleImage(img, ctx) {
   );
 }
 
-// Setup Hero Section Animation
-function setupHeroSequence() {
-  const canvas = document.querySelector("#hero-canvas");
-  const context = canvas.getContext("2d");
-
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  const frameCount = 169;
-  const images = [];
-  const heroSeq = { frame: 0 };
-
-  for (let i = 0; i < frameCount; i++) {
-    const img = new Image();
-    const num = String(i + 1).padStart(4, "0");
-    img.src = `./hero/frame_${num}.png`;
-    images.push(img);
+function renderHero() {
+  if (heroContext && heroImages[heroSeq.frame]) {
+    scaleImage(heroImages[heroSeq.frame], heroContext);
   }
+}
 
-  function renderHero() {
-    scaleImage(images[heroSeq.frame], context);
+function renderSolution() {
+  if (solutionContext && solutionImages[solutionSeq.frame]) {
+    scaleImage(solutionImages[solutionSeq.frame], solutionContext);
   }
+}
 
-  images[0].onload = renderHero;
+function initScrollAndAnimations() {
+  gsap.registerPlugin(ScrollTrigger);
 
+  const isMobile = window.innerWidth <= 768;
+
+  const locoScroll = new LocomotiveScroll({
+    el: document.querySelector("#main"),
+    smooth: !isMobile, // Enable native smooth touch on mobile for optimal performance
+    smoothMobile: false,
+  });
+  locoScroll.on("scroll", ScrollTrigger.update);
+
+  ScrollTrigger.scrollerProxy("#main", {
+    scrollTop(value) {
+      return arguments.length
+        ? locoScroll.scrollTo(value, 0, 0)
+        : locoScroll.scroll.instance.scroll.y;
+    },
+    getBoundingClientRect() {
+      return {
+        top: 0,
+        left: 0,
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+    },
+    pinType: document.querySelector("#main").style.transform
+      ? "transform"
+      : "fixed",
+  });
+
+  ScrollTrigger.addEventListener("refresh", () => locoScroll.update());
+
+  // Hero Canvas Animation
   gsap.to(heroSeq, {
-    frame: frameCount - 1,
+    frame: heroFrameCount - 1,
     snap: "frame",
     ease: "none",
     scrollTrigger: {
@@ -101,40 +105,9 @@ function setupHeroSequence() {
     end: "400% top",
   });
 
-  window.addEventListener("resize", () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    renderHero();
-  });
-}
-
-// Setup Solution Section Animation
-function setupSolutionSequence() {
-  const canvas = document.querySelector("#solution-canvas");
-  const context = canvas.getContext("2d");
-
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  const frameCount = 169;
-  const images = [];
-  const solutionSeq = { frame: 0 };
-
-  for (let i = 0; i < frameCount; i++) {
-    const img = new Image();
-    const num = String(i + 1).padStart(4, "0");
-    img.src = `./solution/frame_${num}.png`;
-    images.push(img);
-  }
-
-  function renderSolution() {
-    scaleImage(images[solutionSeq.frame], context);
-  }
-
-  images[0].onload = renderSolution;
-
+  // Solution Canvas Animation
   gsap.to(solutionSeq, {
-    frame: frameCount - 1,
+    frame: solutionFrameCount - 1,
     snap: "frame",
     ease: "none",
     scrollTrigger: {
@@ -155,12 +128,88 @@ function setupSolutionSequence() {
     end: "400% top",
   });
 
+  ScrollTrigger.refresh();
+
   window.addEventListener("resize", () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    resizeCanvases();
+    renderHero();
     renderSolution();
   });
 }
 
-setupHeroSequence();
-setupSolutionSequence();
+function resizeCanvases() {
+  if (heroCanvas) {
+    heroCanvas.width = window.innerWidth;
+    heroCanvas.height = window.innerHeight;
+  }
+  if (solutionCanvas) {
+    solutionCanvas.width = window.innerWidth;
+    solutionCanvas.height = window.innerHeight;
+  }
+}
+
+function preloadHeroImages() {
+  heroCanvas = document.querySelector("#hero-canvas");
+  heroContext = heroCanvas.getContext("2d");
+  solutionCanvas = document.querySelector("#solution-canvas");
+  solutionContext = solutionCanvas.getContext("2d");
+
+  resizeCanvases();
+
+  let loadedCount = 0;
+
+  for (let i = 0; i < heroFrameCount; i++) {
+    const img = new Image();
+    const num = String(i + 1).padStart(4, "0");
+    img.src = `./hero/frame_${num}.png`;
+
+    img.onload = () => {
+      loadedCount++;
+      const percent = Math.floor((loadedCount / heroFrameCount) * 100);
+      if (loaderBar) loaderBar.style.width = `${percent}%`;
+      if (loaderText) loaderText.textContent = `Loading experience ${percent}%`;
+
+      if (loadedCount === heroFrameCount) {
+        onHeroLoaded();
+      }
+    };
+
+    img.onerror = () => {
+      loadedCount++;
+      if (loadedCount === heroFrameCount) {
+        onHeroLoaded();
+      }
+    };
+
+    heroImages.push(img);
+  }
+}
+
+function onHeroLoaded() {
+  if (loaderEl) {
+    loaderEl.classList.add("loaded");
+  }
+
+  initScrollAndAnimations();
+  renderHero();
+
+  // Background preload solution section images silently (no lazy loading delay)
+  preloadSolutionImages();
+}
+
+function preloadSolutionImages() {
+  for (let i = 0; i < solutionFrameCount; i++) {
+    const img = new Image();
+    const num = String(i + 1).padStart(4, "0");
+    img.src = `./solution/frame_${num}.png`;
+    img.onload = () => {
+      if (solutionSeq.frame === 0) {
+        renderSolution();
+      }
+    };
+    solutionImages.push(img);
+  }
+}
+
+// Start preloader flow on DOM load
+window.addEventListener("DOMContentLoaded", preloadHeroImages);
