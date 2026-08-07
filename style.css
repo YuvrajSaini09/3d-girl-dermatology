@@ -15,12 +15,6 @@ html, body {
     text-transform: none;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    -webkit-user-drag: none;
-    -webkit-touch-callout: none;
 }
 
 /* Glassmorphic Preloader Screen */
@@ -168,7 +162,7 @@ html, body {
     left: -10%;
     width: 120%;
     background: #A128FF;
-    padding: 18px 0;
+    padding: 24px 0;
     overflow: hidden;
     z-index: 2;
     user-select: none;
@@ -183,7 +177,7 @@ html, body {
     left: -10%;
     width: 120%;
     background: #A128FF;
-    padding: 18px 0;
+    padding: 24px 0;
     overflow: hidden;
     z-index: 2;
     user-select: none;
@@ -206,14 +200,14 @@ html, body {
 .banner-item {
     display: inline-flex;
     align-items: center;
-    gap: 20px;
+    gap: 24px;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 900;
     color: #ffffff;
-    font-size: 48px;
+    font-size: 60px;
     letter-spacing: -0.02em;
     white-space: nowrap;
-    padding: 0 20px;
+    padding: 0 24px;
 }
 
 .banner-accent {
@@ -222,15 +216,17 @@ html, body {
     font-family: 'Playfair Display', serif;
     font-style: italic;
     font-weight: 400;
+    color: #FFD700;
+    font-size: 66px;
 }
 
 .banner-accent::after {
     content: '';
     position: absolute;
     left: 0;
-    bottom: -14px;
+    bottom: -16px;
     width: 100%;
-    height: 16px;
+    height: 18px;
     background-image: url('assets/white-sketch-line.png');
     background-size: 100% 100%;
     background-repeat: no-repeat;
@@ -238,14 +234,14 @@ html, body {
 }
 
 .banner-star {
-    font-size: 28px;
+    font-size: 36px;
     margin-left: 8px;
 }
 
 .banner-img {
     display: inline-block;
-    width: 96px;
-    height: 96px;
+    width: 120px;
+    height: 120px;
     object-fit: cover;
     border-radius: 50%;
     margin-left: 8px;
@@ -616,8 +612,64 @@ canvas {
     margin-bottom: 14px;
 }
 
+/* Main heading in the top section's empty space (mobile only) */
+.hero-title {
+    display: none;
+    position: absolute;
+    top: 16%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1.12;
+    color: #000000;
+    letter-spacing: -0.02em;
+    pointer-events: none;
+}
+
+.hero-title .accent {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: #7c3aed;
+}
+
+/* Book button under the hero title (visible on last heading) */
+.hero-book {
+    display: none;
+    position: absolute;
+    top: calc(16% + 190px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 300;
+    color: #ffffff;
+    letter-spacing: normal;
+    padding: 14px 30px;
+    border-radius: 8px;
+    background: #000000;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.hero-book:hover {
+    background: #7c3aed;
+    color: #ffffff;
+}
+
 /* Mobile Responsiveness Rules */
 @media (max-width: 768px) {
+    /* Free native window scrolling on mobile (html/body height:100% would
+       lock the document height and hijack scrolling to the body element) */
+    html, body {
+        height: auto;
+    }
+
     /* Hide ALL corner components on mobile except header */
     .corner-card {
         display: none !important;
@@ -645,6 +697,98 @@ canvas {
     .btn-consult {
         font-size: 11px;
         padding: 6px 12px;
+    }
+
+    /* Hero/Solution sections */
+    #hero, #solution {
+        height: auto;
+        min-height: 100vh;
+        position: relative;
+    }
+
+    /* Loop marquee text */
+    #loop {
+        font-size: 48px;
+        top: 40%;
+    }
+
+    #loop > h1 {
+        font-size: 52px;
+        padding-right: 20px;
+    }
+
+    /* Scrolling banners */
+    .scrolling-banner,
+    .scrolling-banner-reverse {
+        padding: 12px 0;
+    }
+
+    .scrolling-banner {
+        top: 68%;
+        transform: translateY(-30%) rotate(-7deg);
+    }
+
+    .scrolling-banner-reverse {
+        top: 68%;
+        transform: translateY(-50%) rotate(7deg);
+    }
+
+    .banner-item {
+        font-size: 24px;
+        gap: 12px;
+        padding: 0 12px;
+    }
+
+    .banner-accent {
+        font-size: 28px;
+    }
+
+    .banner-img {
+        width: 48px;
+        height: 48px;
+    }
+
+    /* Canvas — pin the girl to the bottom 60% of the screen */
+    canvas {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60vh;
+    }
+
+    /* Top section girl — released vertically, still centered horizontally */
+    #hero canvas {
+        height: 66vh;
+    }
+
+    /* Loader */
+    .loader-card {
+        padding: 24px 32px;
+        min-width: 260px;
+    }
+
+    .loader-brand {
+        font-size: 14px;
+    }
+
+    .loader-title {
+        font-size: 10px;
+    }
+
+    /* Hero title on mobile — sits in the top empty space above the girl */
+    .hero-title {
+        display: block;
+        top: 12%;
+        max-width: 90%;
+        font-size: 26px;
+    }
+
+    .hero-book {
+        display: none;
+        top: calc(12% + 150px);
+        font-size: 12px;
+        padding: 12px 24px;
     }
 }
 
@@ -1086,6 +1230,15 @@ canvas {
     .section-title {
         font-size: 34px;
     }
+
+    .cta-banner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .cta-banner p {
+        max-width: 100%;
+    }
 }
 
 @media (max-width: 640px) {
@@ -1109,8 +1262,18 @@ canvas {
         font-size: 23px;
     }
 
+    .section-lede {
+        font-size: 14px;
+    }
+
     .cta-banner {
         padding: 40px 28px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .cta-banner h2 {
+        font-size: 24px;
     }
 
     .section-block {
@@ -1124,5 +1287,240 @@ canvas {
     .footer-inner {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .footer-nav {
+        gap: 16px;
+    }
+
+    /* Buttons */
+    .cta-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn {
+        width: 100%;
+        text-align: center;
+        padding: 14px 24px;
+    }
+
+    /* Info cards */
+    .info-card {
+        padding: 20px 18px;
+    }
+
+    .info-card h3 {
+        font-size: 15px;
+    }
+
+    /* List cards */
+    .list-card {
+        padding: 18px 16px;
+        gap: 14px;
+    }
+
+    .list-card h3 {
+        font-size: 14px;
+    }
+
+    /* Contact cards */
+    .contact-card {
+        padding: 24px 20px;
+    }
+
+    .contact-card h3 {
+        font-size: 16px;
+    }
+
+    /* Contact list */
+    .contact-list li {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .contact-list li span {
+        min-width: auto;
+    }
+
+    /* Map placeholder */
+    .map-placeholder {
+        height: 240px;
+    }
+
+    /* Pills */
+    .pill-row {
+        gap: 8px;
+    }
+
+    .pill {
+        font-size: 11px;
+        padding: 8px 14px;
+    }
+
+    /* Loop marquee - very small screens */
+    #loop {
+        font-size: 36px;
+    }
+
+    #loop > h1 {
+        font-size: 40px;
+    }
+
+    /* Banner text - very small screens */
+    .banner-item {
+        font-size: 18px;
+        gap: 8px;
+        padding: 0 8px;
+    }
+
+    .banner-accent {
+        font-size: 22px;
+    }
+
+    .banner-img {
+        width: 36px;
+        height: 36px;
+    }
+
+    /* Testimonials */
+    .testimonial-card {
+        padding: 24px 20px;
+    }
+
+    .testimonial-card blockquote {
+        font-size: 14px;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+    .floating-header {
+        width: calc(100% - 16px);
+        top: 10px;
+        height: 48px;
+        padding: 0 12px;
+    }
+
+    .brand-title {
+        font-size: 12px;
+    }
+
+    .brand-sub {
+        font-size: 8px;
+    }
+
+    .btn-consult {
+        font-size: 10px;
+        padding: 5px 10px;
+    }
+
+    #loop {
+        font-size: 28px;
+        top: 35%;
+    }
+
+    #loop > h1 {
+        font-size: 32px;
+        padding-right: 16px;
+    }
+
+    .banner-item {
+        font-size: 14px;
+        gap: 6px;
+        padding: 0 6px;
+    }
+
+    .banner-accent {
+        font-size: 18px;
+    }
+
+    .banner-img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .content-section {
+        padding: 70px 16px;
+    }
+
+    .section-title {
+        font-size: 24px;
+    }
+
+    .section-title-md {
+        font-size: 20px;
+    }
+
+    .section-lede {
+        font-size: 13px;
+    }
+
+    .section-block {
+        margin-top: 50px;
+    }
+
+    .info-card {
+        padding: 16px 14px;
+    }
+
+    .info-card h3 {
+        font-size: 14px;
+    }
+
+    .info-card p {
+        font-size: 11px;
+    }
+
+    .list-card {
+        padding: 14px 12px;
+    }
+
+    .list-card h3 {
+        font-size: 13px;
+    }
+
+    .list-card p {
+        font-size: 11px;
+    }
+
+    .cta-banner {
+        padding: 32px 20px;
+    }
+
+    .cta-banner h2 {
+        font-size: 20px;
+    }
+
+    .cta-banner p {
+        font-size: 12px;
+    }
+
+    .testimonial-card blockquote {
+        font-size: 13px;
+    }
+
+    .contact-card {
+        padding: 20px 16px;
+    }
+
+    .contact-card h3 {
+        font-size: 15px;
+    }
+
+    .map-placeholder {
+        height: 200px;
+    }
+
+    .site-footer {
+        padding: 28px 16px;
+    }
+
+    .footer-nav {
+        gap: 12px;
+    }
+
+    .footer-nav a {
+        font-size: 11px;
     }
 }

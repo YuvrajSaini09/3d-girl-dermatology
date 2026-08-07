@@ -14,37 +14,13 @@ const loaderEl = document.querySelector("#loader");
 const loaderBar = document.querySelector("#loader-bar");
 const loaderText = document.querySelector("#loader-text");
 
-// Anti-Inspect & Image Protection Controls
-function initSecurityProtections() {
-  // 1. Disable Right-Click Context Menu
-  document.addEventListener("contextmenu", (e) => e.preventDefault());
+let mobileCompress = 1;
+let mobileShiftX = 0;
 
-  // 2. Disable Image / Element Dragging
-  document.addEventListener("dragstart", (e) => e.preventDefault());
-
-  // 3. Disable DevTools Shortcuts (F12, Ctrl+Shift+I/J/C, Ctrl+U, Cmd+Opt+I/J/C/U)
-  document.addEventListener("keydown", (e) => {
-    if (
-      e.keyCode === 123 || // F12
-      (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) || // Ctrl+Shift+I, J, C
-      (e.ctrlKey && e.keyCode === 85) || // Ctrl+U
-      (e.metaKey && e.altKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67 || e.keyCode === 85)) // Mac Cmd+Option+I/J/C/U
-    ) {
-      e.preventDefault();
-      return false;
-    }
-  });
-
-  // 4. DevTools Detection & Anti-Debug Trap
-  setInterval(() => {
-    const startTime = performance.now();
-    debugger;
-    const endTime = performance.now();
-    if (endTime - startTime > 100) {
-      if (heroContext && heroCanvas) heroContext.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-      if (solutionContext && solutionCanvas) solutionContext.clearRect(0, 0, solutionCanvas.width, solutionCanvas.height);
-    }
-  }, 500);
+function setMobileCompress() {
+  const isMobile = window.innerWidth <= 768;
+  mobileCompress = isMobile ? 0.94 : 1;
+  mobileShiftX = isMobile ? 24 : 0;
 }
 
 function scaleImage(img, ctx) {
@@ -53,8 +29,10 @@ function scaleImage(img, ctx) {
   const hRatio = canvas.width / img.width;
   const vRatio = canvas.height / img.height;
   const ratio = Math.max(hRatio, vRatio);
-  const centerShift_x = (canvas.width - img.width * ratio) / 2;
-  const centerShift_y = (canvas.height - img.height * ratio) / 2;
+  const drawW = img.width * ratio * mobileCompress;
+  const drawH = img.height * ratio;
+  const centerShift_x = (canvas.width - drawW) / 2 + mobileShiftX;
+  const centerShift_y = (canvas.height - drawH) / 2;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(
     img,
@@ -64,8 +42,8 @@ function scaleImage(img, ctx) {
     img.height,
     centerShift_x,
     centerShift_y,
-    img.width * ratio,
-    img.height * ratio
+    drawW,
+    drawH
   );
 }
 
@@ -133,9 +111,9 @@ function initScrollAndAnimations() {
   // Handles fast scrolling and direction reversals gracefully.
 
   function getCardSide(card) {
-    if (card.classList.contains("top-left"))     return "left";
-    if (card.classList.contains("bottom-left"))  return "left";
-    if (card.classList.contains("top-right"))    return "right";
+    if (card.classList.contains("top-left")) return "left";
+    if (card.classList.contains("bottom-left")) return "left";
+    if (card.classList.contains("top-right")) return "right";
     if (card.classList.contains("bottom-right")) return "right";
     return "left";
   }
@@ -211,6 +189,59 @@ function initScrollAndAnimations() {
   const cardSets = document.querySelectorAll("#solution .card-set");
   let currentPhase = 0;
 
+  // Main headings cycled in the top section while scrolling
+  const heroHeadings = [
+    'Trusted Dermatology Care for <span class="accent">Healthy, Confident</span> Skin',
+    'Comprehensive Skin Care, From <span class="accent">Diagnosis</span> to Confidence',
+    'Schedule Your Dermatology <span class="accent">Consultation</span>',
+  ];
+  const heroTitleEl = document.querySelector(".hero-title");
+  const heroBookEl = document.querySelector(".hero-book");
+  let heroHeadingIndex = 0;
+  let heroTitleAnimating = false;
+
+  function updateHeroTitle(progress) {
+    if (!heroTitleEl) return;
+    const index = Math.min(
+      heroHeadings.length - 1,
+      Math.floor(progress * heroHeadings.length)
+    );
+    if (index === heroHeadingIndex || heroTitleAnimating) return;
+    heroHeadingIndex = index;
+    heroTitleAnimating = true;
+
+    const showBook = index === heroHeadings.length - 1;
+
+    // Animate out, swap text, animate in
+    gsap.timeline()
+      .to(heroTitleEl, {
+        y: -30,
+        opacity: 0,
+        duration: 0.35,
+        ease: "power2.in",
+        onComplete: () => {
+          heroTitleEl.innerHTML = heroHeadings[index];
+          if (heroBookEl) heroBookEl.style.display = showBook ? "inline-block" : "none";
+        },
+      })
+      .fromTo(
+        heroTitleEl,
+        { y: 30, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          ease: "power2.out",
+          onComplete: () => {
+            heroTitleAnimating = false;
+            if (heroBookEl && showBook) {
+              gsap.fromTo(heroBookEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
+            }
+          },
+        }
+      );
+  }
+
   // Set initial state: only phase 1 visible
   cardSets.forEach((set, i) => {
     if (i === 0) {
@@ -247,6 +278,7 @@ function initScrollAndAnimations() {
       onUpdate: (self) => {
         renderSolution();
         updateCardPhase(self.progress);
+        updateHeroTitle(self.progress);
       },
     },
   });
@@ -320,30 +352,24 @@ function initScrollAndAnimations() {
 }
 
 function resizeCanvases() {
+  setMobileCompress();
   const dpr = Math.max(window.devicePixelRatio || 1, 1);
-  if (heroCanvas) {
-    heroCanvas.width = Math.floor(window.innerWidth * dpr);
-    heroCanvas.height = Math.floor(window.innerHeight * dpr);
-    const ctx = heroCanvas.getContext("2d");
+  [heroCanvas, solutionCanvas].forEach((canvas) => {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || window.innerWidth;
+    const h = rect.height || window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "high";
     }
-  }
-  if (solutionCanvas) {
-    solutionCanvas.width = Math.floor(window.innerWidth * dpr);
-    solutionCanvas.height = Math.floor(window.innerHeight * dpr);
-    const ctx = solutionCanvas.getContext("2d");
-    if (ctx) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-    }
-  }
+  });
 }
 
 function preloadHeroImages() {
-  initSecurityProtections();
-
   heroCanvas = document.querySelector("#hero-canvas");
   heroContext = heroCanvas.getContext("2d");
   solutionCanvas = document.querySelector("#solution-canvas");
@@ -380,6 +406,11 @@ function preloadHeroImages() {
 }
 
 function onHeroLoaded() {
+  // Force the page to start at the very top on every load/refresh
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+
   if (loaderEl) {
     loaderEl.classList.add("loaded");
   }
@@ -401,7 +432,7 @@ function onHeroLoaded() {
 function preloadSolutionImages() {
   for (let i = 0; i < solutionFrameCount; i++) {
     const img = new Image();
-    img.src = `./solution/compressed-${i + 1}.webp`;
+    img.src = `./solution5/compressed-${i + 1}.png`;
     img.onload = () => {
       if (solutionSeq.frame === 0) {
         renderSolution();
