@@ -114,30 +114,126 @@ function initScrollAndAnimations() {
 
   ScrollTrigger.addEventListener("refresh", () => locoScroll.update());
 
-  // Hero Canvas Animation
-  gsap.to(heroSeq, {
-    frame: heroFrameCount - 1,
-    snap: "frame",
-    ease: "none",
-    scrollTrigger: {
-      scrub: 0.15,
-      trigger: "#hero",
-      start: "top top",
-      end: "400% top",
-      scroller: "#main",
-    },
-    onUpdate: renderHero,
+  // Smooth-scroll for anchor links (header + footer)
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (!href || href.length <= 1) return;
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        locoScroll.scrollTo(target);
+      }
+    });
   });
 
-  ScrollTrigger.create({
-    trigger: "#hero",
-    pin: true,
-    scroller: "#main",
-    start: "top top",
-    end: "400% top",
+  // ─── GSAP Card Phase Animation — Robust Card Falling From The Side ───
+  // New cards fly in from off-screen (direction-aware based on scroll),
+  // starting vertically aligned (90deg) then falling/rotating into place.
+  // Handles fast scrolling and direction reversals gracefully.
+
+  function getCardSide(card) {
+    if (card.classList.contains("top-left"))     return "left";
+    if (card.classList.contains("bottom-left"))  return "left";
+    if (card.classList.contains("top-right"))    return "right";
+    if (card.classList.contains("bottom-right")) return "right";
+    return "left";
+  }
+
+  // Animation locks to prevent overlapping animations
+  let solutionAnimating = false;
+  let heroAnimating = false;
+
+  function animateCardPhase(cardSets, outIndex, inIndex, isHero) {
+    // Lock check
+    if (isHero && heroAnimating) return;
+    if (!isHero && solutionAnimating) return;
+
+    // Determine scroll direction (1 = forward, -1 = backward)
+    const direction = inIndex > outIndex ? 1 : -1;
+
+    // Set lock
+    if (isHero) heroAnimating = true;
+    else solutionAnimating = true;
+
+    // Kill ALL animations on ALL card sets immediately and reset
+    cardSets.forEach((set, idx) => {
+      const cards = set.querySelectorAll(".corner-card");
+      gsap.killTweensOf(cards);
+      // Reset all cards to a clean state
+      gsap.set(cards, { clearProps: "all" });
+      // Show the active set, hide others
+      if (idx === inIndex) {
+        set.style.visibility = "visible";
+        set.style.pointerEvents = "auto";
+      } else {
+        set.style.visibility = "hidden";
+        set.style.pointerEvents = "none";
+      }
+    });
+
+    const inSet = cardSets[inIndex];
+    const inCards = inSet.querySelectorAll(".corner-card");
+
+    // Incoming cards: each falls in from direction-aware side
+    inCards.forEach((card) => {
+      const cardSide = getCardSide(card); // natural side: left or right
+      // When scrolling forward: left cards come from left, right from right
+      // When scrolling backward: left cards come from right, right from left
+      const effectiveSide = direction === 1 ? cardSide : (cardSide === "left" ? "right" : "left");
+      const startX = effectiveSide === "left" ? "-120%" : "120%";
+      const startRotation = effectiveSide === "left" ? 90 : -90;
+
+      // Set initial state: off-screen, vertical, invisible
+      gsap.set(card, {
+        x: startX,
+        rotation: startRotation,
+        opacity: 0,
+        transformOrigin: "50% 50%",
+      });
+
+      // Animate: move to position, rotate to horizontal, fade in
+      gsap.to(card, {
+        x: "0%",
+        rotation: 0,
+        opacity: 1,
+        duration: 0.5,
+        ease: "power2.out",
+        onComplete: () => {
+          if (isHero) heroAnimating = false;
+          else solutionAnimating = false;
+        },
+      });
+    });
+  }
+
+  // ─── Solution Section Card Switching ───
+  const cardSets = document.querySelectorAll("#solution .card-set");
+  let currentPhase = 0;
+
+  // Set initial state: only phase 1 visible
+  cardSets.forEach((set, i) => {
+    if (i === 0) {
+      set.style.visibility = "visible";
+      set.style.pointerEvents = "auto";
+      gsap.set(set.querySelectorAll(".corner-card"), { clearProps: "all" });
+    } else {
+      set.style.visibility = "hidden";
+      set.style.pointerEvents = "none";
+    }
   });
 
-  // Solution Canvas Animation
+  function updateCardPhase(progress) {
+    let activeIndex = 0;
+    if (progress >= 0.66) activeIndex = 2;
+    else if (progress >= 0.33) activeIndex = 1;
+    if (activeIndex !== currentPhase) {
+      animateCardPhase(cardSets, currentPhase, activeIndex, false);
+      currentPhase = activeIndex;
+    }
+  }
+
+  // Solution Canvas Animation (first section in the DOM)
   gsap.to(solutionSeq, {
     frame: solutionFrameCount - 1,
     snap: "frame",
@@ -148,12 +244,66 @@ function initScrollAndAnimations() {
       start: "top top",
       end: "400% top",
       scroller: "#main",
+      onUpdate: (self) => {
+        renderSolution();
+        updateCardPhase(self.progress);
+      },
     },
-    onUpdate: renderSolution,
   });
 
   ScrollTrigger.create({
     trigger: "#solution",
+    pin: true,
+    scroller: "#main",
+    start: "top top",
+    end: "400% top",
+  });
+
+  // ─── Hero Section Card Switching ───
+  const heroCardSets = document.querySelectorAll("#hero .card-set");
+  let heroCurrentPhase = 0;
+
+  // Set initial state: only phase 1 visible
+  heroCardSets.forEach((set, i) => {
+    if (i === 0) {
+      set.style.visibility = "visible";
+      set.style.pointerEvents = "auto";
+      gsap.set(set.querySelectorAll(".corner-card"), { clearProps: "all" });
+    } else {
+      set.style.visibility = "hidden";
+      set.style.pointerEvents = "none";
+    }
+  });
+
+  function updateHeroCardPhase(progress) {
+    let activeIndex = 0;
+    if (progress >= 0.66) activeIndex = 2;
+    else if (progress >= 0.33) activeIndex = 1;
+    if (activeIndex !== heroCurrentPhase) {
+      animateCardPhase(heroCardSets, heroCurrentPhase, activeIndex, true);
+      heroCurrentPhase = activeIndex;
+    }
+  }
+
+  gsap.to(heroSeq, {
+    frame: heroFrameCount - 1,
+    snap: "frame",
+    ease: "none",
+    scrollTrigger: {
+      scrub: 0.15,
+      trigger: "#hero",
+      start: "top top",
+      end: "400% top",
+      scroller: "#main",
+      onUpdate: (self) => {
+        renderHero();
+        updateHeroCardPhase(self.progress);
+      },
+    },
+  });
+
+  ScrollTrigger.create({
+    trigger: "#hero",
     pin: true,
     scroller: "#main",
     start: "top top",
@@ -170,13 +320,24 @@ function initScrollAndAnimations() {
 }
 
 function resizeCanvases() {
+  const dpr = Math.max(window.devicePixelRatio || 1, 1);
   if (heroCanvas) {
-    heroCanvas.width = window.innerWidth;
-    heroCanvas.height = window.innerHeight;
+    heroCanvas.width = Math.floor(window.innerWidth * dpr);
+    heroCanvas.height = Math.floor(window.innerHeight * dpr);
+    const ctx = heroCanvas.getContext("2d");
+    if (ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    }
   }
   if (solutionCanvas) {
-    solutionCanvas.width = window.innerWidth;
-    solutionCanvas.height = window.innerHeight;
+    solutionCanvas.width = Math.floor(window.innerWidth * dpr);
+    solutionCanvas.height = Math.floor(window.innerHeight * dpr);
+    const ctx = solutionCanvas.getContext("2d");
+    if (ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    }
   }
 }
 
@@ -194,7 +355,7 @@ function preloadHeroImages() {
 
   for (let i = 0; i < heroFrameCount; i++) {
     const img = new Image();
-    img.src = `./hero-1/${i + 1}.png`;
+    img.src = `./hero/compressed-${i + 1}.webp`;
 
     img.onload = () => {
       loadedCount++;
@@ -240,8 +401,7 @@ function onHeroLoaded() {
 function preloadSolutionImages() {
   for (let i = 0; i < solutionFrameCount; i++) {
     const img = new Image();
-    const num = String(i + 1).padStart(4, "0");
-    img.src = `./solution/frame_${num}.png`;
+    img.src = `./solution/compressed-${i + 1}.webp`;
     img.onload = () => {
       if (solutionSeq.frame === 0) {
         renderSolution();
