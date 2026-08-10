@@ -15,15 +15,24 @@ const loaderBar = document.querySelector("#loader-bar");
 const loaderText = document.querySelector("#loader-text");
 
 let mobileCompress = 1;
-let mobileShiftX = 0;
+let solutionShiftX = 0;
+let heroShiftX = 0;
+let heroSourceMobile = window.innerWidth <= 768;
+
+function getHeroImageSrc(frameIndex) {
+  return heroSourceMobile
+    ? `./hero3/frame_${frameIndex + 1}.png`
+    : `./hero/compressed-${frameIndex + 1}.webp`;
+}
 
 function setMobileCompress() {
   const isMobile = window.innerWidth <= 768;
   mobileCompress = isMobile ? 0.94 : 1;
-  mobileShiftX = isMobile ? 24 : 0;
+  solutionShiftX = isMobile ? 24 : 0;
+  heroShiftX = isMobile ? -40 : 0;
 }
 
-function scaleImage(img, ctx) {
+function scaleImage(img, ctx, shiftX = 0) {
   if (!img || !img.complete) return;
   const canvas = ctx.canvas;
   const hRatio = canvas.width / img.width;
@@ -31,7 +40,7 @@ function scaleImage(img, ctx) {
   const ratio = Math.max(hRatio, vRatio);
   const drawW = img.width * ratio * mobileCompress;
   const drawH = img.height * ratio;
-  const centerShift_x = (canvas.width - drawW) / 2 + mobileShiftX;
+  const centerShift_x = (canvas.width - drawW) / 2 + shiftX;
   const centerShift_y = (canvas.height - drawH) / 2;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(
@@ -47,15 +56,24 @@ function scaleImage(img, ctx) {
   );
 }
 
+let lastHeroFrame = -1;
+let lastSolutionFrame = -1;
+
 function renderHero() {
-  if (heroContext && heroImages[heroSeq.frame]) {
-    scaleImage(heroImages[heroSeq.frame], heroContext);
+  const frame = heroSeq.frame;
+  if (frame === lastHeroFrame) return;
+  lastHeroFrame = frame;
+  if (heroContext && heroImages[frame]) {
+    scaleImage(heroImages[frame], heroContext, heroShiftX);
   }
 }
 
 function renderSolution() {
-  if (solutionContext && solutionImages[solutionSeq.frame]) {
-    scaleImage(solutionImages[solutionSeq.frame], solutionContext);
+  const frame = solutionSeq.frame;
+  if (frame === lastSolutionFrame) return;
+  lastSolutionFrame = frame;
+  if (solutionContext && solutionImages[frame]) {
+    scaleImage(solutionImages[frame], solutionContext, solutionShiftX);
   }
 }
 
@@ -191,12 +209,11 @@ function initScrollAndAnimations() {
 
   // Main headings cycled in the top section while scrolling
   const heroHeadings = [
-    'Trusted Dermatology Care for <span class="accent">Healthy, Confident</span> Skin',
+    'Trusted Dermatology Care for <span class="accent">Healthy</span> <span class="accent-amp">&amp;</span> <span class="accent">Confident</span> Skin',
     'Comprehensive Skin Care, From <span class="accent">Diagnosis</span> to Confidence',
     'Schedule Your Dermatology <span class="accent">Consultation</span>',
   ];
   const heroTitleEl = document.querySelector(".hero-title");
-  const heroBookEl = document.querySelector(".hero-book");
   let heroHeadingIndex = 0;
   let heroTitleAnimating = false;
 
@@ -210,33 +227,30 @@ function initScrollAndAnimations() {
     heroHeadingIndex = index;
     heroTitleAnimating = true;
 
-    const showBook = index === heroHeadings.length - 1;
-
-    // Animate out, swap text, animate in
+    // Blur-reveal text swap, driven by scroll progress
     gsap.timeline()
       .to(heroTitleEl, {
-        y: -30,
+        filter: "blur(14px)",
         opacity: 0,
-        duration: 0.35,
+        y: -24,
+        duration: 0.4,
         ease: "power2.in",
         onComplete: () => {
           heroTitleEl.innerHTML = heroHeadings[index];
-          if (heroBookEl) heroBookEl.style.display = showBook ? "inline-block" : "none";
         },
       })
       .fromTo(
         heroTitleEl,
-        { y: 30, opacity: 0 },
+        { filter: "blur(14px)", opacity: 0, y: 24 },
         {
-          y: 0,
+          filter: "blur(0px)",
           opacity: 1,
-          duration: 0.45,
+          y: 0,
+          duration: 0.7,
           ease: "power2.out",
           onComplete: () => {
+            gsap.set(heroTitleEl, { clearProps: "filter" });
             heroTitleAnimating = false;
-            if (heroBookEl && showBook) {
-              gsap.fromTo(heroBookEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" });
-            }
           },
         }
       );
@@ -345,6 +359,15 @@ function initScrollAndAnimations() {
   ScrollTrigger.refresh();
 
   window.addEventListener("resize", () => {
+    const isMobile = window.innerWidth <= 768;
+    if (isMobile !== heroSourceMobile) {
+      heroSourceMobile = isMobile;
+      heroImages.forEach((img, i) => {
+        img.src = getHeroImageSrc(i);
+      });
+    }
+    lastHeroFrame = -1;
+    lastSolutionFrame = -1;
     resizeCanvases();
     renderHero();
     renderSolution();
@@ -353,7 +376,8 @@ function initScrollAndAnimations() {
 
 function resizeCanvases() {
   setMobileCompress();
-  const dpr = Math.max(window.devicePixelRatio || 1, 1);
+  const isMobile = window.innerWidth <= 768;
+  const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
   [heroCanvas, solutionCanvas].forEach((canvas) => {
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -364,7 +388,7 @@ function resizeCanvases() {
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = "medium";
     }
   });
 }
@@ -381,7 +405,8 @@ function preloadHeroImages() {
 
   for (let i = 0; i < heroFrameCount; i++) {
     const img = new Image();
-    img.src = `./hero/compressed-${i + 1}.webp`;
+    img.decoding = "async";
+    img.src = getHeroImageSrc(i);
 
     img.onload = () => {
       loadedCount++;
@@ -432,6 +457,7 @@ function onHeroLoaded() {
 function preloadSolutionImages() {
   for (let i = 0; i < solutionFrameCount; i++) {
     const img = new Image();
+    img.decoding = "async";
     img.src = `./solution5/compressed-${i + 1}.png`;
     img.onload = () => {
       if (solutionSeq.frame === 0) {
@@ -444,3 +470,60 @@ function preloadSolutionImages() {
 
 // Start preloader flow on DOM load
 window.addEventListener("DOMContentLoaded", preloadHeroImages);
+
+// ─── Mobile Menu Toggle ───
+const menuToggle = document.getElementById("menuToggle");
+const mobileMenu = document.getElementById("mobileMenu");
+const hamburgerIcon = '<path d="M4 6h16M4 12h16M4 18h16" />';
+const closeIcon = '<path d="M6 6l12 12M18 6L6 18" />';
+
+function setMenuIcon(open) {
+  if (!menuToggle) return;
+  const svg = menuToggle.querySelector("svg");
+  if (svg) svg.innerHTML = open ? closeIcon : hamburgerIcon;
+}
+
+function closeMobileMenu() {
+  if (!mobileMenu || !mobileMenu.classList.contains("open")) return;
+  mobileMenu.classList.remove("open");
+  document.body.classList.remove("menu-open");
+  setMenuIcon(false);
+}
+
+if (menuToggle && mobileMenu) {
+  menuToggle.addEventListener("click", () => {
+    const open = mobileMenu.classList.toggle("open");
+    document.body.classList.toggle("menu-open", open);
+    setMenuIcon(open);
+  });
+
+  mobileMenu.querySelectorAll("a").forEach((a) => {
+    a.addEventListener("click", closeMobileMenu);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      mobileMenu.classList.contains("open") &&
+      !mobileMenu.contains(e.target) &&
+      !menuToggle.contains(e.target)
+    ) {
+      closeMobileMenu();
+    }
+  });
+}
+
+// ─── Scroll Reveal Animation ───
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("revealed");
+      }
+    });
+  },
+  { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+);
+
+document.querySelectorAll(".scroll-reveal").forEach((el) => {
+  revealObserver.observe(el);
+});

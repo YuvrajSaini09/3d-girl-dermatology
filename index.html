@@ -4,15 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Doctor / Advanced Clinical Dermatology</title>
     <!-- Plus Jakarta Sans Font (ExtraLight 200, Light 300, Regular 400) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400&family=Playfair+Display:ital,wght@1,400;1,700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;700;800;900&family=Playfair+Display:ital,wght@1,400;1,700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@3.5.4/dist/locomotive-scroll.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 <body>
@@ -41,9 +44,35 @@
             <a href="#conditions" class="nav-link">Conditions</a>
         </nav>
         <div class="header-action">
-            <a href="#contact" class="btn-consult">Book</a>
+            <a href="#contact" class="btn-consult glow-btn-link">
+                <span class="glow-btn-label">Book</span>
+                <span aria-hidden="true" class="glow-btn-underline"></span>
+                <span aria-hidden="true" class="glow-btn-glow"></span>
+            </a>
+            <button id="menuToggle" class="menu-toggle" aria-label="Toggle menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
         </div>
     </header>
+
+    <!-- Mobile Menu Panel -->
+    <div id="mobileMenu" class="mobile-menu">
+        <a href="#homepage">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#conditions">Conditions</a>
+        <a href="#contact">Contact</a>
+        <div class="glow-btn">
+            <a href="#contact" class="glow-btn-link">
+                <span class="glow-btn-label">Book an Appointment</span>
+                <span aria-hidden="true" class="glow-btn-underline"></span>
+                <span aria-hidden="true" class="glow-btn-glow"></span>
+            </a>
+        </div>
+    </div>
 
     <div id="main">
         <!-- Solution Section -->
@@ -82,9 +111,8 @@
             </div>
             <canvas id="solution-canvas"></canvas>
 
-            <h1 class="hero-title">Trusted Dermatology Care for <span class="accent">Healthy, Confident</span>
-                Skin</h1>
-            <a href="#contact" class="hero-book">Book Your Appointment</a>
+            <h1 class="hero-title">Trusted Dermatology Care for <span class="accent">Healthy</span> <span
+                    class="accent-amp">&amp;</span> <span class="accent">Confident</span> Skin</h1>
 
             <div class="section-overlay">
                 <!-- Phase 1: Homepage H1 + Comprehensive Care -->
@@ -321,30 +349,35 @@
         <!-- Homepage Section -->
         <section id="homepage" class="content-section">
             <div class="section-inner">
-                <div class="section-block">
-                    <p class="section-kicker">Comprehensive Skin Care</p>
-                    <h2 class="section-title-md">From <span class="accent">Diagnosis</span> to Confidence</h2>
-                    <p class="section-lede">We treat the full spectrum of skin, hair, and nail conditions using
-                        evidence-based medicine and the latest technology — care that's personal, precise, and backed by
-                        science.</p>
+
+                <!-- Block 1: Comprehensive Skin Care -->
+                <div class="section-block scroll-reveal">
+                    <div class="section-header-center">
+                        <p class="section-kicker">Comprehensive Skin Care</p>
+                        <span class="section-accent-line"></span>
+                        <h2 class="section-title-md">From <span class="accent">Diagnosis</span> to Confidence</h2>
+                        <p class="section-subtitle">We treat the full spectrum of skin, hair, and nail conditions using
+                            evidence-based medicine and the latest technology — care that's personal, precise, and backed
+                            by science.</p>
+                    </div>
                     <div class="feature-grid">
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">01</span>
                             <h3>Medical Dermatology</h3>
                             <p>Acne, eczema, psoriasis, rosacea, skin infections, skin cancer screening &amp; biopsies.
                             </p>
                         </div>
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">02</span>
                             <h3>Cosmetic Dermatology</h3>
                             <p>Botox, dermal fillers, chemical peels, laser skin resurfacing, and microneedling.</p>
                         </div>
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">03</span>
                             <h3>Pediatric &amp; Adult Skin Care</h3>
                             <p>Treatments tailored to every age and skin type.</p>
                         </div>
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">04</span>
                             <h3>Hair &amp; Nail Disorders</h3>
                             <p>Hair loss, nail fungus, and scalp conditions.</p>
@@ -352,30 +385,34 @@
                     </div>
                 </div>
 
-                <div class="section-block">
-                    <p class="section-kicker">Why Patients Choose Us</p>
-                    <h2 class="section-title-md">Why Patients Choose Our <span class="accent">Dermatology</span> Clinic
-                    </h2>
+                <!-- Block 2: Why Patients Choose Us -->
+                <div class="section-block scroll-reveal">
+                    <div class="section-header-center">
+                        <p class="section-kicker">Why Patients Choose Us</p>
+                        <span class="section-accent-line"></span>
+                        <h2 class="section-title-md">Why Patients Choose Our <span class="accent">Dermatology</span>
+                            Clinic</h2>
+                    </div>
                     <div class="feature-grid">
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">01</span>
                             <h3>Board-Certified Dermatologists</h3>
                             <p>Every diagnosis and treatment plan is led by physicians with specialized dermatology
                                 training and years of clinical experience.</p>
                         </div>
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">02</span>
                             <h3>Advanced Technology</h3>
                             <p>FDA-approved lasers, digital skin mapping, and modern diagnostic tools to catch problems
                                 early and deliver better outcomes.</p>
                         </div>
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">03</span>
                             <h3>Personalized Treatment Plans</h3>
                             <p>No two skin types are the same — we tailor every plan to your specific condition, goals,
                                 and lifestyle.</p>
                         </div>
-                        <div class="info-card">
+                        <div class="info-card scroll-reveal">
                             <span class="num">04</span>
                             <h3>Comfortable, Judgment-Free Care</h3>
                             <p>Whether it's a stubborn rash or your first cosmetic consultation, our team creates a
@@ -384,15 +421,19 @@
                     </div>
                 </div>
 
-                <div class="section-block">
-                    <p class="section-kicker">Conditions &amp; Treatments</p>
-                    <h2 class="section-title-md">Conditions &amp; Treatments We <span class="accent">Specialize</span> In
-                    </h2>
-                    <div class="pill-row">
-                        <span class="pill">Acne</span>
-                        <span class="pill">Eczema</span>
-                        <span class="pill">Psoriasis</span>
-                        <span class="pill">Rosacea</span>
+                <!-- Block 3: Conditions & Treatments -->
+                <div class="section-block scroll-reveal">
+                    <div class="section-header-center">
+                        <p class="section-kicker">Conditions &amp; Treatments</p>
+                        <span class="section-accent-line"></span>
+                        <h2 class="section-title-md">Conditions &amp; Treatments We <span
+                                class="accent">Specialize</span> In</h2>
+                    </div>
+                    <div class="pill-row" style="justify-content: center;">
+                        <span class="pill pill--featured">Acne</span>
+                        <span class="pill pill--featured">Eczema</span>
+                        <span class="pill pill--featured">Psoriasis</span>
+                        <span class="pill pill--featured">Rosacea</span>
                         <span class="pill">Skin Cancer Screening</span>
                         <span class="pill">Mole Removal</span>
                         <span class="pill">Warts</span>
@@ -403,33 +444,89 @@
                         <span class="pill">Laser Skin Resurfacing</span>
                         <span class="pill">Microneedling</span>
                     </div>
-                    <a href="#services" class="link-arrow">View all services &rarr;</a>
+                    <div style="text-align: center;">
+                        <a href="#services" class="link-arrow">View all services &rarr;</a>
+                    </div>
                 </div>
 
-                <div class="section-block">
-                    <p class="section-kicker">Testimonials</p>
-                    <h2 class="section-title-md">What Our <span class="accent">Patients</span> Say</h2>
+                <!-- Block 4: Testimonials -->
+                <div class="section-block scroll-reveal">
+                    <div class="section-header-center">
+                        <p class="section-kicker">Testimonials</p>
+                        <span class="section-accent-line"></span>
+                        <h2 class="section-title-md">What Our <span class="accent">Patients</span> Say</h2>
+                    </div>
                     <div class="split-2">
-                        <div class="testimonial-card">
-                            <blockquote>&ldquo;The most thorough skin exam I've ever had — they caught something my
-                                previous doctor missed.&rdquo;</blockquote>
-                            <cite>Patient review placeholder</cite>
+                        <div class="testimonial-card scroll-reveal">
+                            <div class="t-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path>
+                                    <path
+                                        d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path>
+                                </svg>
+                            </div>
+                            <p class="t-quote">&ldquo;The most thorough skin exam I've ever had — they caught something
+                                my previous doctor missed.&rdquo;</p>
+                            <div class="t-footer">
+                                <div class="t-person">
+                                    <div class="t-avatar">PR</div>
+                                    <div>
+                                        <div class="t-name">Patient Review</div>
+                                        <div class="t-role">Verified patient</div>
+                                    </div>
+                                </div>
+                                <div class="t-rating">
+                                    <span class="star">&#9733;</span> 5.0
+                                </div>
+                            </div>
                         </div>
-                        <div class="testimonial-card">
-                            <blockquote>&ldquo;Friendly staff, zero wait time, and my acne finally cleared up after
-                                years of trying everything.&rdquo;</blockquote>
-                            <cite>Patient review placeholder</cite>
+                        <div class="testimonial-card scroll-reveal">
+                            <div class="t-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path
+                                        d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path>
+                                    <path
+                                        d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"></path>
+                                </svg>
+                            </div>
+                            <p class="t-quote">&ldquo;Friendly staff, zero wait time, and my acne finally cleared up
+                                after years of trying everything.&rdquo;</p>
+                            <div class="t-footer">
+                                <div class="t-person">
+                                    <div class="t-avatar">PR</div>
+                                    <div>
+                                        <div class="t-name">Patient Review</div>
+                                        <div class="t-role">Verified patient</div>
+                                    </div>
+                                </div>
+                                <div class="t-rating">
+                                    <span class="star">&#9733;</span> 5.0
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="cta-banner">
+                <!-- Section Divider -->
+                <div class="section-divider">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+
+                <!-- CTA Banner -->
+                <div class="cta-banner scroll-reveal">
                     <div>
                         <h2>Schedule Your Dermatology <span class="accent">Consultation</span></h2>
                         <p>Don't wait to address a skin concern — early diagnosis makes treatment easier and more
                             effective. Book online or call our office to schedule your visit.</p>
                     </div>
-                    <a href="#contact" class="btn btn-white">Book Your Appointment</a>
+                    <a href="#contact" class="btn btn-dark">Book Your Appointment</a>
                 </div>
             </div>
         </section>
@@ -858,8 +955,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js"
         crossorigin="anonymous"></script>
-    <script src="liquid.js"></script>
-    <script src="script.js"></script>
+    <script src="liquid.js?v=6"></script>
+    <script src="script.js?v=6"></script>
 </body>
 
 </html>
