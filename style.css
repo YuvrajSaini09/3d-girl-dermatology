@@ -833,8 +833,33 @@ body.menu-open .header-action .btn-consult {
     color: #000000;
 }
 
+/* Responsive CTA banner — portrait variant for mobile */
+.sec4-desktop.card-img {
+    display: block;
+}
+
+.sec4-mobile.card-img {
+    display: none;
+}
+
 /* Mobile Responsiveness Rules */
 @media (max-width: 768px) {
+    #homepage.content-section {
+        padding-bottom: 36px;
+    }
+
+    .sec4-mobile.cta-img {
+        margin-top: 24px;
+    }
+
+    .sec4-desktop.card-img {
+        display: none;
+    }
+
+    .sec4-mobile.card-img {
+        display: block;
+    }
+
     /* Free native window scrolling on mobile (html/body height:100% would
        lock the document height and hijack scrolling to the body element) */
     html, body {
@@ -936,12 +961,12 @@ body.menu-open .header-action .btn-consult {
 
     /* Loop marquee text */
     #loop {
-        font-size: 48px;
-        top: 40%;
+        font-size: 64px;
+        top: 56%;
     }
 
     #loop > h1 {
-        font-size: 52px;
+        font-size: 68px;
         padding-right: 20px;
     }
 
@@ -1011,12 +1036,36 @@ body.menu-open .header-action .btn-consult {
         max-width: 90%;
         font-size: 44px;
     }
+
+    /* Second girl's title — same field, distinct copy, placed below the smoke */
+    #hero .hero-title {
+        top: 16%;
+        font-size: 36px;
+        max-width: 88%;
+    }
+
+    /* Purple smoke / shadow over the second girl (#hero) on mobile —
+       mirrors the top section's smoke so the second girl gets the same vibe */
+    #hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 60%;
+        z-index: 1;
+        pointer-events: none;
+        background:
+            radial-gradient(60% 90% at 15% 5%, rgba(206, 145, 243, 0.60) 0%, transparent 70%),
+            radial-gradient(55% 85% at 85% 5%, rgba(190, 110, 239, 0.55) 0%, transparent 70%),
+            radial-gradient(80% 70% at 50% 0%, rgba(239, 220, 250, 0.80) 0%, transparent 75%);
+    }
 }
 
 /* ─── Content Sections (Homepage / About / Services / Conditions / Contact) ─── */
 .content-section {
     position: relative;
-    padding: 110px 40px;
+    padding: 70px 40px;
     background: #ffffff;
     overflow: hidden;
 }
@@ -1063,7 +1112,7 @@ body.menu-open .header-action .btn-consult {
 }
 
 .section-block {
-    margin-top: 90px;
+    margin-top: 56px;
 }
 
 .section-kicker {
@@ -1162,6 +1211,18 @@ body.menu-open .header-action .btn-consult {
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
     margin-top: 34px;
+}
+
+/* Design card images (replacing coded cards) */
+.card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
+.cta-img {
+    margin-top: 56px;
 }
 
 /* Glow card — light glassy card with gradient ring + rotating shine */
@@ -1807,7 +1868,7 @@ body.menu-open .header-action .btn-consult {
 
 @media (max-width: 640px) {
     .content-section {
-        padding: 80px 20px;
+        padding: 56px 20px;
     }
 
     .feature-grid {
@@ -1841,7 +1902,7 @@ body.menu-open .header-action .btn-consult {
     }
 
     .section-block {
-        margin-top: 64px;
+        margin-top: 44px;
     }
 
     .site-footer {
@@ -1924,11 +1985,11 @@ body.menu-open .header-action .btn-consult {
 
     /* Loop marquee - very small screens */
     #loop {
-        font-size: 36px;
+        font-size: 52px;
     }
 
     #loop > h1 {
-        font-size: 40px;
+        font-size: 56px;
     }
 
     /* Banner text - very small screens */
@@ -1989,12 +2050,12 @@ body.menu-open .header-action .btn-consult {
     }
 
     #loop {
-        font-size: 28px;
-        top: 35%;
+        font-size: 48px;
+        top: 56%;
     }
 
     #loop > h1 {
-        font-size: 32px;
+        font-size: 52px;
         padding-right: 16px;
     }
 
@@ -2014,7 +2075,7 @@ body.menu-open .header-action .btn-consult {
     }
 
     .content-section {
-        padding: 70px 16px;
+        padding: 48px 16px;
     }
 
     .section-title {
@@ -2030,7 +2091,7 @@ body.menu-open .header-action .btn-consult {
     }
 
     .section-block {
-        margin-top: 50px;
+        margin-top: 38px;
     }
 
     .info-card {

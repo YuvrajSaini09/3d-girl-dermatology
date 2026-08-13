@@ -21,7 +21,7 @@ let heroSourceMobile = window.innerWidth <= 768;
 
 function getHeroImageSrc(frameIndex) {
   return heroSourceMobile
-    ? `./hero3/frame_${frameIndex + 1}.png`
+    ? `./hero-mobile/compressed-${frameIndex + 1}.png`
     : `./hero/compressed-${frameIndex + 1}.webp`;
 }
 
@@ -109,6 +109,27 @@ function initScrollAndAnimations() {
   });
 
   ScrollTrigger.addEventListener("refresh", () => locoScroll.update());
+
+  // Re-measure Locomotive once card images load so the final sections stay reachable
+  const lazyCards = document.querySelectorAll("img.card-img");
+  let pendingImages = lazyCards.length;
+  const refreshLoco = () => {
+    pendingImages -= 1;
+    if (pendingImages <= 0) {
+      locoScroll.update();
+      ScrollTrigger.refresh();
+    }
+  };
+  lazyCards.forEach((img) => {
+    img.addEventListener("load", () => {
+      equalizeSectionCardHeights();
+      refreshLoco();
+    }, { once: true });
+    img.addEventListener("error", () => {
+      equalizeSectionCardHeights();
+      refreshLoco();
+    }, { once: true });
+  });
 
   // Smooth-scroll for anchor links (header + footer)
   document.querySelectorAll('a[href^="#"]').forEach((link) => {
@@ -213,7 +234,7 @@ function initScrollAndAnimations() {
     'Comprehensive Skin Care, From <span class="accent">Diagnosis</span> to Confidence',
     'Schedule Your Dermatology <span class="accent">Consultation</span>',
   ];
-  const heroTitleEl = document.querySelector(".hero-title");
+  const heroTitleEl = document.querySelector("#solution .hero-title");
   let heroHeadingIndex = 0;
   let heroTitleAnimating = false;
 
@@ -331,6 +352,56 @@ function initScrollAndAnimations() {
     }
   }
 
+  // Problem-relatability headings cycled on the second girl (#hero) while
+  // scrolling — the girl on screen has acne, pimples & scars on her face
+  const heroAltHeadings = [
+    'Struggling With <span class="accent">Acne</span>, Pimples <span class="accent-amp">&amp;</span> <span class="accent">Scars</span>? We Can Help',
+    'Yes, That’s Exactly <span class="accent">Acne</span> — We’ve <span class="accent-amp">Treated</span> <span class="accent">Hundreds</span> Like It',
+    'Pimples, Marks and <span class="accent">Scars</span> — <span class="accent-amp">You’re Not</span> <span class="accent">Alone</span>',
+  ];
+  const heroAltTitleEl = document.querySelector("#hero .hero-title");
+  let heroAltHeadingIndex = 0;
+  let heroAltTitleAnimating = false;
+
+  function updateHeroAltTitle(progress) {
+    if (!heroAltTitleEl) return;
+    const index = Math.min(
+      heroAltHeadings.length - 1,
+      Math.floor(progress * heroAltHeadings.length)
+    );
+    if (index === heroAltHeadingIndex || heroAltTitleAnimating) return;
+    heroAltHeadingIndex = index;
+    heroAltTitleAnimating = true;
+
+    // Blur-reveal text swap, driven by scroll progress
+    gsap.timeline()
+      .to(heroAltTitleEl, {
+        filter: "blur(14px)",
+        opacity: 0,
+        y: -24,
+        duration: 0.4,
+        ease: "power2.in",
+        onComplete: () => {
+          heroAltTitleEl.innerHTML = heroAltHeadings[index];
+        },
+      })
+      .fromTo(
+        heroAltTitleEl,
+        { filter: "blur(14px)", opacity: 0, y: 24 },
+        {
+          filter: "blur(0px)",
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          ease: "power2.out",
+          onComplete: () => {
+            gsap.set(heroAltTitleEl, { clearProps: "filter" });
+            heroAltTitleAnimating = false;
+          },
+        }
+      );
+  }
+
   gsap.to(heroSeq, {
     frame: heroFrameCount - 1,
     snap: "frame",
@@ -344,6 +415,7 @@ function initScrollAndAnimations() {
       onUpdate: (self) => {
         renderHero();
         updateHeroCardPhase(self.progress);
+        updateHeroAltTitle(self.progress);
       },
     },
   });
@@ -358,6 +430,8 @@ function initScrollAndAnimations() {
 
   ScrollTrigger.refresh();
 
+  equalizeSectionCardHeights();
+
   window.addEventListener("resize", () => {
     const isMobile = window.innerWidth <= 768;
     if (isMobile !== heroSourceMobile) {
@@ -369,6 +443,7 @@ function initScrollAndAnimations() {
     lastHeroFrame = -1;
     lastSolutionFrame = -1;
     resizeCanvases();
+    equalizeSectionCardHeights();
     renderHero();
     renderSolution();
   });
@@ -512,6 +587,22 @@ if (menuToggle && mobileMenu) {
   });
 }
 
+// ─── Equal card heights per section (cover crop, no distortion) ───
+function equalizeSectionCardHeights() {
+  document.querySelectorAll(".feature-grid, .split-2").forEach((grid) => {
+    const cards = Array.from(grid.children).filter((el) =>
+      el.classList.contains("card-img")
+    );
+    if (cards.length < 2) return;
+    const target = cards[0].getBoundingClientRect().height;
+    if (!target) return;
+    cards.forEach((card) => {
+      card.style.height = `${target}px`;
+      card.style.objectFit = "cover";
+    });
+  });
+}
+
 // ─── Scroll Reveal Animation ───
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -521,9 +612,18 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
+  { threshold: 0, rootMargin: "0px 0px -30px 0px" }
 );
 
 document.querySelectorAll(".scroll-reveal").forEach((el) => {
   revealObserver.observe(el);
 });
+
+// Safety net: force-reveal anything the observer may have missed, so no section
+// can ever stay invisible (e.g. with Locomotive's transform-based scrolling).
+function revealAll() {
+  document.querySelectorAll(".scroll-reveal").forEach((el) => {
+    el.classList.add("revealed");
+  });
+}
+setTimeout(revealAll, 8000);
