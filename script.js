@@ -122,11 +122,9 @@ function initScrollAndAnimations() {
   };
   lazyCards.forEach((img) => {
     img.addEventListener("load", () => {
-      equalizeSectionCardHeights();
       refreshLoco();
     }, { once: true });
     img.addEventListener("error", () => {
-      equalizeSectionCardHeights();
       refreshLoco();
     }, { once: true });
   });
@@ -430,8 +428,6 @@ function initScrollAndAnimations() {
 
   ScrollTrigger.refresh();
 
-  equalizeSectionCardHeights();
-
   window.addEventListener("resize", () => {
     const isMobile = window.innerWidth <= 768;
     if (isMobile !== heroSourceMobile) {
@@ -443,7 +439,6 @@ function initScrollAndAnimations() {
     lastHeroFrame = -1;
     lastSolutionFrame = -1;
     resizeCanvases();
-    equalizeSectionCardHeights();
     renderHero();
     renderSolution();
   });
@@ -584,22 +579,6 @@ if (menuToggle && mobileMenu) {
     ) {
       closeMobileMenu();
     }
-  });
-}
-
-// ─── Equal card heights per section (cover crop, no distortion) ───
-function equalizeSectionCardHeights() {
-  document.querySelectorAll(".feature-grid, .split-2").forEach((grid) => {
-    const cards = Array.from(grid.children).filter((el) =>
-      el.classList.contains("card-img")
-    );
-    if (cards.length < 2) return;
-    const target = cards[0].getBoundingClientRect().height;
-    if (!target) return;
-    cards.forEach((card) => {
-      card.style.height = `${target}px`;
-      card.style.objectFit = "cover";
-    });
   });
 }
 
